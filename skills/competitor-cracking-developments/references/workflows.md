@@ -5,10 +5,10 @@
 1. **定窗口**：确认今天日期（终端 `date`），声明监测区间=上一期截止日次日→今天；向用户口头确认窗口。
 2. **读状态**：读 `state/research-state.json`（上期截止/去重规则）与 `state/report-index.json`；读 `data/events.jsonl` 已收录事件。
 3. **检索布控（按企业优先级）**：
-   - 读 `config/companies.json`：`priority=core`（10家核心竞品）**逐家独立检索**（每家至少1组词，不与其他企业混搜），`priority=watch`（153家）按方向合并批量检索即可；
+   - 读 `config/companies.json`（v1.0.1 由主库重建，224家）：`priority=core`（10家核心竞品，其中「渔翁信息」已按主库合并为「渔翁云」）**逐家独立检索**（每家至少1组词，不与其他企业混搜），`priority=watch`（214家）按方向合并批量检索即可；
    - 叠加 knowledge.md §5 的6-12组主题词（政策/标准/招标/国际厂商）；
    - 时间过滤：WorkBuddy WebSearch 用 `freshness` 参数（周报d7/半月m1/快报d5）；**其他平台无 freshness 时，把时间词写进查询串**（如"2026年11月26日 27日"、"最近三天"），并对结果逐条核对日期过滤；
-   - **预算约束（务实承诺）**：核心10家逐家必查；watch 153家不承诺每期全覆盖——按方向轮转监测并在 search-coverage.json 如实记录"未检索"名单，宁可声明漏查不得假称已覆盖。WebSearch 被平台审批拦截时，启用备用多源调研通道（如会话内 domain_search 类工具），并同样记录覆盖情况。
+   - **预算约束（务实承诺）**：核心10家逐家必查；watch 214家不承诺每期全覆盖——按方向轮转监测并在 search-coverage.json 如实记录"未检索"名单，宁可声明漏查不得假称已覆盖。WebSearch 被平台审批拦截时，启用备用多源调研通道（如会话内 domain_search 类工具），并同样记录覆盖情况。
 4. **去重**：对照 events.jsonl 与上期报告，已覆盖不重复写；衔接期条目标"补收"。新事件**必须追加写入 events.jsonl**（含结构化 source 字段）。
 5. **记录检索覆盖**：每期结束更新 `state/search-coverage.json`（结构见该文件），明确区分"已检索未发现"与"未检索"——报告中如实注明未覆盖范围。
 6. **生成HTML报告**（模板见 templates/templates-all.md §模板一），固定章节（**按动态属性分类，2026-11-26定稿，不再按业务方向分章**）：
@@ -23,7 +23,7 @@
 
 ## 流程B：资质对比Excel
 
-1. **数据一律先用技能包内 `data/` 快照**（权威优先级见 data/README.md）：中安云科=zayk_certs.json+用户确认口径（有效34）；竞品有效数=competitor_gm.json（refreshed_at 最新者优先）；163家企业名录=config/companies.json；summary_all.json 的 gm 为**总数口径**禁止当有效数排名。
+1. **数据一律先用技能包内数据**（权威优先级见 data/README.md）：**企业名录/总数口径=config/竞品与重点企业主库_20261130.xlsx 及其派生的 companies.json / summary_all.json（224家）**；中安云科=zayk_certs.json+用户确认口径（有效34）；竞品有效数=competitor_gm.json（refreshed_at 最新者优先）；summary_all.json 的 gm 为**总数/记录数口径**禁止当有效数排名。两类口径不得混用。
 2. 如需刷新：运行 `python scripts/update_data.py`（含结构校验/骤降保护/自动备份）；刷新后必须跑 `scripts/validate_data.py`（0错误才可用）。用户磁盘原件（如 D:\市场营销内容\）仅当用户主动要求比对时读取；**文件不存在时直接用包内数据继续，不中断任务**。
 3. 竞品数据补充：scctc 接口逐家拉取（knowledge.md §1.1，注意TLS坑位），只保留有效证书做对比口径（状态"待确认"不计入）；竞品范围按OSCA名单+用户指定。
 4. 联网补充企业级资质（ISO/FIPS/BSI等），标注来源与日期。

@@ -124,7 +124,7 @@ def t5_t6_t7_t8():
            len(total_names) >= 40 and "中安云科" in total_names,
            f"总量榜{len(total_names)}家")
     # T8 缺失数据不视为零：有效榜不得出现152家未核验企业
-    record("T8 缺有效数据企业未按零处理（有效榜=11家而非163家）", len(valid_names) == 11)
+    record("T8 缺有效数据企业未按零处理（有效榜=11家而非全量224家）", len(valid_names) == 11)
 
 # ---------- T9 接口异常模拟（不破坏已有数据） ----------
 def t9():
@@ -219,7 +219,7 @@ def t11():
 # ---------- T12 发布ZIP检查（优先真实发布包，回退自打包） ----------
 def t12():
     import zipfile
-    release = PKG.parent / "outputs" / "competitor-cracking-developments-v1.0.0.zip"
+    release = PKG.parent / "outputs" / "competitor-cracking-developments-v1.0.1.zip"
     zp = release if release.exists() else tmp_root / "zip_test.zip"
     if not release.exists():
         with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:

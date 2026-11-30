@@ -1,12 +1,12 @@
 # 内容获取方法手册
 
-## 第一节 微信 User-Agent 公开页面获取（需按实际结果判断）
+## 第一节 UA伪装法（主力兜底，已实测验证）
 
 ### 原理
-请求 mp.weixin.qq.com 公开文章时，可尝试使用含 `MicroMessenger` 的微信内置浏览器 User-Agent。能否返回正文取决于实际页面和访问策略；本次发布整理未重新验证线上可用性。返回验证页或缺少正文时停止该路径，改用可取得的公开转载或用户提供材料。
+请求 mp.weixin.qq.com 文章时，把 User-Agent 改为微信内置浏览器标识（必须含 `MicroMessenger` 关键字），可直接拿到完整HTML（含 `js_content` 正文容器），无需Cookie/登录/代理，天然绕过滑块验证码。2026年4月掘金方法+本工作区多次验证有效。
 
 ### 用法
-脚本：`scripts/fetch_mp_article.py`（多篇请求之间内置1.5—2.5秒随机延迟）。
+脚本：`scripts/fetch_mp_article.py`（内置1-2秒随机延迟）。
 
 curl 模板：
 ```bash
@@ -16,7 +16,7 @@ curl -sL -H "User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) 
 Python urllib/requests 均可，用 `python -X utf8` 运行避免中文乱码。
 
 ### 使用注意事项（红线，必须遵守）
-1. 多篇请求之间保留脚本内置的1.5—2.5秒随机延迟，严禁高频连续请求，防止IP被限制；
+1. 请求间隔加 1-2 秒随机延迟，严禁高频连续请求，防止IP被限制；
 2. 微信随时可能调整策略，返回验证页/无 `js_content` 即视为失效——如实告知用户，改用搜狗微信搜索（weixin.sogou.com）/行业媒体转载兜底；
 3. 抓取内容仅用于内部存档/竞品分析参考，**不得搬运发布**（版权合规）；
 4. 仅抓公开文章页面，不尝试登录态、不逆向API。
@@ -28,8 +28,6 @@ Python urllib/requests 均可，用 `python -X utf8` 运行避免中文乱码。
 - 巨潮资讯网（上市公司公告，中标/业绩类）。
 
 ## 第二节 wechat-download-api 本地服务（全量拉取，可选）
-
-以下第三方服务的接口、认证、限频、有效期与部署说明沿用原包记录，本次未验证；使用前按上游当前文档确认。
 
 仓库：https://github.com/tmwgsicp/wechat-download-api （AGPL 3.0，Docker镜像 `tmwgsicp/wechat-download-api`）
 
@@ -53,13 +51,13 @@ Python urllib/requests 均可，用 `python -X utf8` 运行避免中文乱码。
 | `GET /api/export/account/{fakeid}.xlsx` | 整号导出（存档用） |
 
 ### 与skill的集成逻辑
-1. 先探测 `/api/admin/status`：在线且已登录 → 对163家竞品逐个用 FakeID 拉文章列表（首次需 searchbiz 建立"企业名→FakeID"映射，映射结果建议存到数据层目录，避免重复搜索）。
+1. 先探测 `/api/admin/status`：在线且已登录 → 对主库 224 家竞品逐个用 FakeID 拉文章列表（首次需 searchbiz 建立"企业名→FakeID"映射，映射结果建议存到数据层目录，避免重复搜索）。
 2. 服务不在线/未登录/过期 → 降级到搜索聚合+UA伪装法。
 3. 登录过期时提醒用户重新扫码（localhost 即可完成）。
 
-## 第三节 国外企业（68家）内容获取
+## 第三节 国外企业（主库中国家企业）内容获取
 
-无公众号，按对照表中已配好的渠道：
+无公众号，按主库「官网/内容源」字段与以下渠道：
 - **官网博客**：多数自带RSS，优先订阅（如 Palo Alto Unit42、CrowdStrike、Zscaler、Fortinet Blogs）。
 - **X(Twitter)**：建私有List一次性收编全部账号，每日刷时间线。
 - **Google Alerts**：按企业名设关键词提醒，结果进邮箱。

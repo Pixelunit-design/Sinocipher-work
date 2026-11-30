@@ -1,9 +1,8 @@
 ---
 name: competitor-cracking-developments
+version: 1.0.1
 description: 中安云科（CA/商用密码厂商）市场部竞品情报调研技能。适用场景：①按周期（每周/半月/增量快报）检索密码安全、零信任、身份安全、数据安全四大方向竞品动态并生成HTML调研报告；②调研竞品资质认证（国密商密认证/网专/IPv6 Ready/电科院EPRI/FIPS/BSI/ISO）并与中安云科对比构建Excel；③IPv6等单项资质对标分析与补证策略；④将调研结果按用户台账五段式格式回填《2026年市场调研日常周常台账.md》。触发条件：用户提到"竞品动态/最新竞品/竞品调研/资质对比/国密证书/IPv6对标/回填台账/周报摘要"。使用已验证工具链：scctc.org.cn商密证书官方接口、ipv6testingcenter.com IPv6接口（scripts/fetch_ipv6.py）、openpyxl、联网检索（WebSearch/备用多源通道，时间过滤方式见workflows.md检索纪律）。
 license: 内部使用
-metadata:
-  version: "1.0.0"
 ---
 
 # 竞品动态与资质调研技能（competitor-cracking-developments）
@@ -36,7 +35,7 @@ metadata:
 
 按需读取，不要一次性全部加载：
 
-- **内嵌数据快照（data/目录，优先使用，不依赖本地磁盘）** → `data/README.md`（数据层唯一说明：字典/权威优先级/更新方法/缺失清单）；企业名录用 `config/companies.json`；历史去重用 `data/events.jsonl` + `state/research-state.json` + `state/report-index.json`
+- **内嵌数据（v1.0.1 起，不依赖本地磁盘）** → 企业名录与资质明细的唯一权威源为 `config/竞品与重点企业主库_20261130.xlsx`（224 家 + 10850 条明细）；由 `scripts/rebuild_from_master.py` 重建 `config/companies.json` / `data/summary_all.json`。数据层唯一说明 `data/README.md`；有效数权威仍是 `data/competitor_gm.json`（与总数口径严格区分）；历史去重用 `data/events.jsonl` + `state/research-state.json` + `state/report-index.json`
 - 业务背景、竞品格局 → `references/context.md`
 - 中安云科公司档案（启示章节的事实依据）→ `references/company-profile.md`
 - 证据等级与核验规则 → `references/evidence-policy.md`
@@ -47,12 +46,12 @@ metadata:
 - 禁止事项 → `references/constraints.md`
 - 成功/失败案例 → `examples/success-cases.md`、`examples/failure-cases.md`
 - 报告HTML骨架、台账模板、搜索词组、总结口吻 → `templates/templates-all.md`
-- 历史报告全文（10月以来8期）→ `outputs/`（索引 `state/report-index.json`）
+- 历史报告全文（10月以来7期）→ `outputs/`（索引 `state/report-index.json`）
 - 数据刷新/校验/Excel生成脚本 → `scripts/`；交付验收标准 → `tests/acceptance-tests.md`
 
 ## 数据规则（详细说明唯一入口：`data/README.md`）
 
-技能自带数据快照（data/ 目录，初始快照2026-09-07官方接口实测，不依赖本地磁盘）。做资质对比直接用快照；出资质类报告前可运行 `python scripts/update_data.py` 刷新（Excel生成需 openpyxl，见 requirements.txt），刷新后自动执行校验（退出码0才可用）；快照日期按企业记录（refreshed_at/snapshot_date），全量刷新才更新全局日期；引用数据须注明快照日期。中安云科口径以用户确认为准（脚本默认不覆盖）。Excel生成脚本 `python scripts/build_excel.py` 直接运行产出13-sheet对比表至 outputs/。
+技能自带数据（data/ 目录 + config/ 主库，不依赖本地磁盘）。**企业名录/总数口径以主库为准**：主库由 2026-11-30 合并整理版生成，`python scripts/rebuild_from_master.py` 可一键重建名录与汇总；**有效数/核验状态口径仍以 6 个 JSON 快照为准**（初始快照 2026-09-07 官方接口实测，`data/competitor_gm.json` 等），两类口径禁止混用。做资质对比直接用快照；出资质类报告前可运行 `python scripts/update_data.py` 刷新（Excel生成需 openpyxl，见 requirements.txt），刷新后自动执行校验（退出码0才可用）；快照日期按企业记录（refreshed_at/snapshot_date），全量刷新才更新全局日期；引用数据须注明快照日期与口径。中安云科口径以用户确认为准（脚本默认不覆盖）。Excel生成脚本 `python scripts/build_excel.py` 直接运行产出13-sheet对比表至 outputs/。
 
 ## 质量检查标准（交付前自查，详细验收清单见 tests/acceptance-tests.md）
 

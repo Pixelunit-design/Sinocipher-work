@@ -13,7 +13,7 @@ competitor-cracking-developments 数据一致性校验脚本 v3
   7. 证书编号重复检查（同企业内编号不得重复）
   8. 明细记录必填字段（no/name/status）
   9. refreshed_at 时间戳完整性（缺失警告，不阻断）
- 10. config/companies.json 企业数=163 且与 summary_all 全称一致
+ 10. config/companies.json 企业数与 meta.unique_companies 一致（v1.0.1 起由主库重建=224）且与 summary_all 全称一致
  11. 中安云科有效数与用户确认口径34核对（不一致为警告，快照漂移需人工确认）
 """
 import json, sys
@@ -125,12 +125,17 @@ if len(j) == 6:
     if dup:
         warns.append(f"证书编号重复: {dup[:5]}（共{len(dup)}组，跨产品线同号可能是正常现象，请人工确认）")
 
-    # 5b. config/companies.json 一致性
+    # 5b. config/companies.json 一致性（v1.0.1：由主库重建，企业数取 meta，不再写死163）
     cfg = json.loads((ROOT / "config" / "companies.json").read_text(encoding="utf-8"))
     fulls_cfg = {c["full"] for c in cfg["companies"]}
     fulls_sum = {x["full"] for x in j["summary_all.json"]}
-    check(len(fulls_cfg) == 163, f"companies.json 企业数={len(fulls_cfg)} 应为163")
+    expect_n = cfg.get("meta", {}).get("unique_companies", 224)
+    check(len(fulls_cfg) == expect_n,
+          f"companies.json 企业数={len(fulls_cfg)} 应为 meta.unique_companies={expect_n}")
+    check(len(cfg["companies"]) == len(fulls_cfg), "companies.json 存在重复企业全称")
     check(fulls_cfg == fulls_sum, "companies.json 与 summary_all 全称集合不一致")
+    check(cfg.get("meta", {}).get("source", "").startswith("config/竞品与重点企业主库"),
+          "companies.json meta.source 未指向 v1.0.1 主库，请重跑 scripts/rebuild_from_master.py")
 
     # 2+6b. events.jsonl
     eids = set()

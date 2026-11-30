@@ -42,7 +42,9 @@ for _full, _rec in gm_summary.items():
     if eff is not None and _rec.get('refreshed_at'):
         SNAP_TXT_ITEMS.append(f"{_full[:6]}…{_rec['refreshed_at']}刷新(有效{eff}/总量{_rec['total']})")
 REFRESH_NOTE = ('；已刷新差异：' + '、'.join(SNAP_TXT_ITEMS)) if SNAP_TXT_ITEMS else ''
-# EPRI权威口径=用户汇总表(summary_all, L4)；competitor_other_detail明细缺北京CA记录
+# EPRI权威口径=汇总表(summary_all, L4)；competitor_other_detail明细缺北京CA记录
+# v1.0.1：主库 short 已统一为「北京CA」（旧版 summary_all 用「数字认证」），
+# 两种简称都查，确保跨Sheet口径一致。
 _EPR = {x['short']: x['epri'] for x in summary_all}
 _EPR_ALIAS = {'北京CA': '数字认证'}
 
@@ -388,11 +390,15 @@ for c in companies[1:]:
         elif rr['src'] == 'IPv6 Ready Logo认证': ip_cnt[c] += 1
         elif rr['src'] == '电科院EPRI检测报告': ep_cnt[c] += 1
         elif rr['src'] == 'FIPS认证' and fips_real(rr): fp_cnt[c] += 1
-# EPRI 权威口径对齐：以用户汇总表（summary_all，L4）为准——明细文件缺北京CA记录，防止跨Sheet打架
+# EPRI 权威口径对齐：以汇总表（summary_all，L4）为准——明细文件缺北京CA记录，防止跨Sheet打架
+# v1.0.1：主库短名「北京CA」与旧版「数字认证」都尝试匹配，取较大值。
 for c in companies:
-    _k = _EPR_ALIAS.get(c, c)
-    if _k in _EPR and _EPR[_k] > ep_cnt[c]:
-        ep_cnt[c] = _EPR[_k]
+    _keys = [c]
+    if c in _EPR_ALIAS:
+        _keys.append(_EPR_ALIAS[c])
+    for _k in _keys:
+        if _k in _EPR and _EPR[_k] > ep_cnt[c]:
+            ep_cnt[c] = _EPR[_k]
 
 market = {'中安云科':'未上市','三未信安':'科创板 688489','渔翁信息':'未上市','江南天安':'未上市（被并购）','江南科友':'未上市（三未控股）','数盾科技':'未上市','海泰方圆':'未上市','北京CA':'创业板 300579','吉大正元':'深主板 003029','信安世纪':'科创板 688201','格尔软件':'沪主板 603232'}
 recs_total = {'中安云科': zayk['gm']}
@@ -718,7 +724,7 @@ def build_rank_sheet():
                            't': len(recs)})
     valid_rows.sort(key=lambda e: -e['v'])
 
-    # ---------- B/C. 汇总表口径（163家总量，各维度取跨方向最大值） ----------
+    # ---------- B/C. 汇总表口径（v1.0.1 主库 224 家总量，各维度取跨方向最大值） ----------
     merged = {}
     for x in summary_all:
         key = (x['full'] or '').strip() or norm(x)

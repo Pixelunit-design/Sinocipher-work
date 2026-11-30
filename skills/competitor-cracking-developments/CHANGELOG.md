@@ -1,5 +1,35 @@
 # 更新日志
 
+## v1.0.1（2026-11-30）· 数据来源更新
+
+> 依据用户 2026-11-30 明确要求升级：把三个 skill 的数据来源按《竞品与重点企业主库》与《资讯来源台账》（`D:\市场营销内容\_合并整理_20261130\`）更新。**已执行全量自动化验收：28 项通过 / 0 失败**；`validate_data.py` 0 错误；`build_excel.py` 13-sheet 正常生成。
+
+### 新增权威主库
+- **新增** `config/竞品与重点企业主库_20261130.xlsx`：2026-11-30 合并整理版，三页 —— `00 说明与口径`（编制口径/排序规则/CA退出核验）、`01 企业主表`（224家×24列）、`02 资质证书明细`（10850条×20列）。包内副本随 zip 分发，不依赖本地磁盘。
+- 主库为三套名单（163家内容源 / 163家名录 / 182家资质库）按企业全称去重的并集，并入 58家CA、BSI 10家、工信部注销 3家；一级方向 密码技术43 / CA82 / 数据安全99。
+
+### 数据层重建（163 → 224）
+- **新增** `scripts/rebuild_from_master.py`：从主库一键重建 `config/companies.json` 与 `data/summary_all.json`；`--check` 可只校验不写盘。
+- **`config/companies.json`**：163家 → **224家**，`meta` 记录 source/snapshot/unique_companies/seq_check/placeholder_rows/unmatched_detail_subjects；单条新增 direction、sub_direction、country、register_status、is_ours、license_gm、wx_name、website、content_status、source_list 等主库字段；counts 五维改为从主库 02 明细按企业全称精确聚合，另单列 `cnca`/`bsi`；core 10 家（「渔翁信息」按主库合并为「渔翁云」）、watch 214 家。
+- **`data/summary_all.json`**：182行/163家 → **224行/224家**（一家一行），`cat` 改为主库一级方向三值；五维为**记录数/总数口径**。
+- **全量保留 224 行、序号连续**：主表序号 72（简称「—」，我方公司）、73（「✘ 未在列」）为占位/标记，`short` 用企业全称兜底，原始标记存 `original_short`，不跳过、不编造。
+
+### 口径边界（重要，未混用）
+- **不拿主库总数口径覆盖有效数口径**：6 个 JSON 快照（`zayk_certs.json` / `competitor_gm.json` / `competitor_gm_detail.json` / `jnkf_gm_detail.json` / `competitor_other_detail.json` / `ipv6_ready.json`）全部保留原样，仍是**有效数与逐条核验状态**的权威来源，中安云科有效34、已核验11家等口径不变。
+- `data/README.md` 新增「两类口径严格分开」说明与路C（从主库重建）；权威优先级第 1 条改为主库。
+- 02 明细中 9 个以简称记录的主体（华为、火山引擎、三未信安、360安全、腾讯安全、东软集团、蚂蚁密算、Microsoft Entra、纽创信安(OSR)）无法与主表全称精确匹配，如实列入 `meta.unmatched_detail_subjects`，未强行归并、未编造计数。
+
+### 脚本与测试修正
+- `scripts/validate_data.py`：企业数不再写死 163，改读 `meta.unique_companies`；新增重复全称检查与 `meta.source` 指向主库的检查。
+- `scripts/build_excel.py`：修复 `_EPR_ALIAS` 兼容（主库简称已统一为「北京CA」，旧版用「数字认证」，两种都匹配），解决 T14c 跨 Sheet EPRI 口径冲突；汇总注释 163 → 224。
+- `tests/test_all.py`：T8 文案 163 → 224；T12 发布包版本改 v1.0.1。
+- `SKILL.md` 新增 `version: 1.0.1`；`README.md`、`references/context.md`、`references/workflows.md`、`tests/acceptance-tests.md`、`data/README.md` 同步改为主库口径与 224 家。
+
+### 不受影响
+7 条核心规则、按动态属性分类的报告章节、13-sheet 资质对比 Excel 结构、有效证书榜口径（仅已核验11家）、台账五段式、证据等级 L1-L6、历史报告与事件库全部保持 v1.0.0 原样。
+
+---
+
 ## v1.0.0（2026-11-26）✅ 已定稿
 
 首次封装定稿。来源：2026-09-07 至 2026-11-20 真实工作会话（BSI认证调研 → 资质对比Excel → IPv6对标 → 六期竞品动态报告 → 台账回填）。

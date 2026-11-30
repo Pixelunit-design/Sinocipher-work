@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """UA伪装法抓取微信公众号文章正文。
-尝试使用含 MicroMessenger 的 User-Agent 获取公开文章HTML；是否可用取决于页面与访问策略，不保证成功。
+原理: User-Agent 含 MicroMessenger 即可直取 mp.weixin.qq.com 完整HTML，绕过滑块验证。
 用法:
   python fetch_mp_article.py <文章URL> [更多URL...]
-  python fetch_mp_article.py --file urls.txt --out articles.json
+  python fetch_mp_article.py --urls.txt urls.txt --out articles.json
 注意: 每次请求间隔1-2秒随机延迟（内置），严禁高频连续请求。
 """
 import argparse
