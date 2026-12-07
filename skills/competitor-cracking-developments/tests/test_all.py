@@ -219,7 +219,7 @@ def t11():
 # ---------- T12 发布ZIP检查（优先真实发布包，回退自打包） ----------
 def t12():
     import zipfile
-    release = PKG.parent / "outputs" / "competitor-cracking-developments-v1.0.1.zip"
+    release = PKG.parent / "outputs" / "competitor-cracking-developments-v1.0.2.zip"
     zp = release if release.exists() else tmp_root / "zip_test.zip"
     if not release.exists():
         with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:

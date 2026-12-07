@@ -1,6 +1,6 @@
 ---
 name: competitor-cracking-developments
-version: 1.0.1
+version: 1.0.2
 description: 中安云科（CA/商用密码厂商）市场部竞品情报调研技能。适用场景：①按周期（每周/半月/增量快报）检索密码安全、零信任、身份安全、数据安全四大方向竞品动态并生成HTML调研报告；②调研竞品资质认证（国密商密认证/网专/IPv6 Ready/电科院EPRI/FIPS/BSI/ISO）并与中安云科对比构建Excel；③IPv6等单项资质对标分析与补证策略；④将调研结果按用户台账五段式格式回填《2026年市场调研日常周常台账.md》。触发条件：用户提到"竞品动态/最新竞品/竞品调研/资质对比/国密证书/IPv6对标/回填台账/周报摘要"。使用已验证工具链：scctc.org.cn商密证书官方接口、ipv6testingcenter.com IPv6接口（scripts/fetch_ipv6.py）、openpyxl、联网检索（WebSearch/备用多源通道，时间过滤方式见workflows.md检索纪律）。
 license: 内部使用
 ---
@@ -35,7 +35,7 @@ license: 内部使用
 
 按需读取，不要一次性全部加载：
 
-- **内嵌数据（v1.0.1 起，不依赖本地磁盘）** → 企业名录与资质明细的唯一权威源为 `config/竞品与重点企业主库_20261130.xlsx`（224 家 + 10850 条明细）；由 `scripts/rebuild_from_master.py` 重建 `config/companies.json` / `data/summary_all.json`。数据层唯一说明 `data/README.md`；有效数权威仍是 `data/competitor_gm.json`（与总数口径严格区分）；历史去重用 `data/events.jsonl` + `state/research-state.json` + `state/report-index.json`
+- **内嵌数据（v1.0.1 起，不依赖本地磁盘）** → 企业名录与资质明细的唯一权威源为 `config/竞品与重点企业主库_20261130.xlsx`（224 家 + 10850 条明细）；由 `scripts/rebuild_from_master.py` 重建 `config/companies.json` / `data/summary_all.json`。数据层唯一说明 `data/README.md`；有效数权威仍是 `data/competitor_gm.json`（与总数口径严格区分）；历史去重用 `data/events.jsonl` + `state/research-state.json` + `state/report-index.json`；政策/标准/奖项/案例征集类资讯的检索参考源见 `sinocipher-news-weekly` v1.0.2 的 234 条台账（本包不内嵌、不参与资质计数）
 - 业务背景、竞品格局 → `references/context.md`
 - 中安云科公司档案（启示章节的事实依据）→ `references/company-profile.md`
 - 证据等级与核验规则 → `references/evidence-policy.md`
@@ -46,7 +46,7 @@ license: 内部使用
 - 禁止事项 → `references/constraints.md`
 - 成功/失败案例 → `examples/success-cases.md`、`examples/failure-cases.md`
 - 报告HTML骨架、台账模板、搜索词组、总结口吻 → `templates/templates-all.md`
-- 历史报告全文（10月以来7期）→ `outputs/`（索引 `state/report-index.json`）
+- 历史报告全文（10月以来，发布包随附 8 期；运行新产出的报告续存 `outputs/`）→ `outputs/`（索引 `state/report-index.json`）
 - 数据刷新/校验/Excel生成脚本 → `scripts/`；交付验收标准 → `tests/acceptance-tests.md`
 
 ## 数据规则（详细说明唯一入口：`data/README.md`）
